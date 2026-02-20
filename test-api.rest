@@ -1,0 +1,39 @@
+### Test 1: Open Instagram
+POST http://localhost:3000/do-something
+Content-Type: application/json
+
+{
+  "prompt": "open instagram"
+}
+
+###
+
+### Test 2: Open Brave
+POST http://localhost:3000/do-something
+Content-Type: application/json
+
+{
+  "prompt": "open brave"
+}
+
+###
+
+### Test 3: Open URL
+POST http://localhost:3000/do-something
+Content-Type: application/json
+
+{
+  "prompt": "open https://google.com"
+}
+
+###
+
+### Test 4: Custom prompt
+POST http://localhost:3000/do-something
+Content-Type: application/json
+
+{
+  "prompt": "create a new project"
+}
+
+###

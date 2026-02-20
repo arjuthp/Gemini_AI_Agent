@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Gemini Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: transform 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .history {
+            margin-top: 30px;
+        }
+
+        .history h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .execution {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .execution-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .execution-time {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .execution-model {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        .execution-prompt {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+
+        .execution-logs {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #555;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .execution-log {
+            padding: 4px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .execution-log:last-child {
+            border-bottom: none;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-history {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Gemini Agent</h1>
+        <p class="subtitle">Execute commands with Gemini AI</p>
+        
+        <div class="form-group">
+            <label for="model">Select Model</label>
+            <select id="model">
+                <option value="gemini-exp-1206">Gemini Exp 1206 (Experimental)</option>
+                <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash (Experimental)</option>
+                <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Recommended)</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                <option value="gemini-1.5-flash-8b">Gemini 1.5 Flash 8B (Fast)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="prompt">Your Prompt</label>
+            <textarea id="prompt" placeholder="What do you want Gemini to do?&#10;&#10;Examples:&#10;• Open my GitHub and make a new repository&#10;• Go to ~/Documents/ai automation and create folder named test-project&#10;• Create folder my-app in /home/kali/projects&#10;• Open Instagram&#10;• Open Gemini CLI in new terminal&#10;• Navigate to ~/Downloads&#10;• List all files"></textarea>
+        </div>
+
+        <button id="executeBtn" onclick="execute()">
+            🚀 Execute with Gemini
+        </button>
+
+        <div class="history" id="history">
+            <h2>📋 Execution History</h2>
+            <div id="historyList">
+                <div class="no-history">No executions yet. Try running a command!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load history from localStorage
+        let executionHistory = JSON.parse(localStorage.getItem('geminiHistory') || '[]');
+        
+        // Display history on load
+        window.addEventListener('DOMContentLoaded', () => {
+            displayHistory();
+        });
+
+        async function execute() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const model = document.getElementById('model').value;
+            const btn = document.getElementById('executeBtn');
+            
+            if (!prompt) {
+                alert('Please enter a prompt');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Executing...';
+
+            try {
+                const response = await fetch('/do-something', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, model })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Add to history
+                    const execution = {
+                        prompt: data.prompt,
+                        model: data.model,
+                        logs: data.logs,
+                        timestamp: data.timestamp,
+                        success: true
+                    };
+                    
+                    executionHistory.unshift(execution);
+                    
+                    // Keep only last 10 executions
+                    if (executionHistory.length > 10) {
+                        executionHistory = executionHistory.slice(0, 10);
+                    }
+                    
+                    // Save to localStorage
+                    localStorage.setItem('geminiHistory', JSON.stringify(executionHistory));
+                    
+                    // Display updated history
+                    displayHistory();
+                    
+                    // Clear prompt
+                    document.getElementById('prompt').value = '';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🚀 Execute with Gemini';
+            }
+        }
+
+        function displayHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (executionHistory.length === 0) {
+                historyList.innerHTML = '<div class="no-history">No executions yet. Try running a command!</div>';
+                return;
+            }
+            
+            historyList.innerHTML = executionHistory.map(exec => {
+                const time = new Date(exec.timestamp).toLocaleString();
+                const logsHtml = exec.logs.map(log => 
+                    `<div class="execution-log">${escapeHtml(log)}</div>`
+                ).join('');
+                
+                return `
+                    <div class="execution">
+                        <div class="execution-header">
+                            <span class="execution-time">⏰ ${time}</span>
+                            <span class="execution-model">🎯 ${exec.model}</span>
+                        </div>
+                        <div class="execution-prompt">
+                            <strong>Prompt:</strong> ${escapeHtml(exec.prompt)}
+                        </div>
+                        <div class="execution-logs">
+                            ${logsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Ctrl+Enter to execute
+        document.getElementById('prompt').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                execute();
+            }
+        });
+    </script>
+</body>
+</html>
